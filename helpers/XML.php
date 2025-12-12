@@ -22,6 +22,9 @@ class XML {
 
         $convert($data, $xml);
 
-        return $xml->asXML();
+        $dom = dom_import_simplexml($xml)->ownerDocument;
+        $dom->formatOutput = true;
+
+        return $dom->saveXML();
     }
 }

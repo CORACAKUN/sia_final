@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Students API Tester</title>
+
+    <!-- Bootstrap -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+
+    <!-- XML beautifier -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vkBeautify/0.99.00/vkbeautify.min.js"></script>
+
+    <style>
+        pre {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            white-space: pre-wrap;
+            border: 1px solid #ddd;
+        }
+    </style>
+</head>
+<body class="bg-light">
+
+<div class="container py-4">
+    <h1 class="mb-4 text-center">Students API Tester</h1>
+
+    <!-- CRUD QUICK BUTTONS -->
+    <div class="card mb-4">
+        <div class="card-header">Quick Actions (Auto-Fill)</div>
+        <div class="card-body">
+            <button class="btn btn-primary btn-sm me-2" onclick="fillGetAll()">GET All Students</button>
+            <button class="btn btn-secondary btn-sm me-2" onclick="fillGetById()">GET Student by ID</button>
+            <button class="btn btn-success btn-sm me-2" onclick="fillPost()">POST New Student</button>
+            <button class="btn btn-warning btn-sm me-2" onclick="fillPut()">PUT Update Student</button>
+            <button class="btn btn-danger btn-sm" onclick="fillDelete()">DELETE Student</button>
+        </div>
+    </div>
+
+    <!-- MAIN FORM -->
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="mb-3">
+                <label class="form-label">Endpoint:</label>
+                <input id="endpoint" class="form-control" value="students">
+            </div>
+
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Method:</label>
+                    <select id="method" class="form-control">
+                        <option>GET</option>
+                        <option>POST</option>
+                        <option>PUT</option>
+                        <option>DELETE</option>
+                    </select>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Content-Type:</label>
+                    <select id="ctype" class="form-control">
+                        <option value="application/json">JSON</option>
+                        <option value="application/xml">XML</option>
+                    </select>
+                </div>
+            </div>
+
+            <label class="form-label">Body:</label>
+            <textarea id="body" class="form-control mb-3" rows="6"></textarea>
+
+            <button onclick="sendRequest()" class="btn btn-primary w-100">Send Request</button>
+
+            <h3 class="mt-4">Response:</h3>
+            <pre id="responseArea" class="mt-2"></pre>
+        </div>
+    </div>
+</div>
+<script>
+
+
+function fillGetAll() {
+    document.getElementById("endpoint").value = "students";
+    document.getElementById("method").value = "GET";
+    document.getElementById("body").value = "";
+}
+
+function fillGetById() {
+    document.getElementById("endpoint").value = "students/1";
+    document.getElementById("method").value = "GET";
+    document.getElementById("body").value = "";
+}
+
+function fillPost() {
+    document.getElementById("endpoint").value = "students";
+    document.getElementById("method").value = "POST";
+    document.getElementById("ctype").value = "application/json";
+    document.getElementById("body").value = JSON.stringify({
+        full_name: "New API Student",
+        rfid_tag: "RFID12345",
+        section_id: 10,
+        email: "newstudent@example.com"
+    }, null, 4);
+}
+
+function fillPut() {
+    document.getElementById("endpoint").value = "students/1";
+    document.getElementById("method").value = "PUT";
+    document.getElementById("ctype").value = "application/json";
+    document.getElementById("body").value = JSON.stringify({
+        full_name: "Updated API Student",
+        rfid_tag: "UPDATED555",
+        section_id: 20,
+        email: "updated@example.com"
+    }, null, 4);
+}
+
+function fillDelete() {
+    document.getElementById("endpoint").value = "students/1";
+    document.getElementById("method").value = "DELETE";
+    document.getElementById("body").value = "";
+}
+
+
+/* ------------------ SEND REQUEST ------------------ */
+
+function sendRequest() {
+    const endpoint = document.getElementById("endpoint").value;
+    const method = document.getElementById("method").value;
+    const body = document.getElementById("body").value;
+    const ctype = document.getElementById("ctype").value;
+
+    fetch(endpoint, {
+        method: method,
+        headers: { "Content-Type": ctype },
+        body: method === "GET" || method === "DELETE" ? null : body
+    })
+    .then(res => res.text())
+    .then(data => formatResponse(data))
+    .catch(err => {
+        document.getElementById("responseArea").textContent = "ERROR:\n" + err;
+    });
+}
+
+
+/* ------------------ FORMAT RESPONSE ------------------ */
+
+function formatResponse(data) {
+    data = data.trim();
+
+    // JSON
+    if (data.startsWith("{") || data.startsWith("[")) {
+        try {
+            const jsonObj = JSON.parse(data);
+            document.getElementById("responseArea").textContent =
+                JSON.stringify(jsonObj, null, 4);
+            return;
+        } catch {
+            document.getElementById("responseArea").textContent = data;
+            return;
+        }
+    }
+
+    // XML
+    if (data.startsWith("<")) {
+        document.getElementById("responseArea").textContent =
+            vkbeautify.xml(data);
+        return;
+    }
+
+    // Fallback
+    document.getElementById("responseArea").textContent = data;
+}
+</script>
+
+</body>
+</html>

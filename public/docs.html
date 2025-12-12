@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Students API Documentation</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <style>
+        pre {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body class="bg-light">
+
+<div class="container py-4">
+    <h1 class="text-center mb-4">Students API Documentation</h1>
+
+    <p class="lead text-center">
+        This API supports <b>JSON</b> and <b>XML</b> formats for all CRUD operations.
+    </p>
+
+    <hr>
+
+    <h2>Base URL</h2>
+    <pre>http://localhost/SIA/public</pre>
+
+    <hr>
+
+    <!-- GET ALL -->
+    <h3>GET /students</h3>
+    <p>Fetch all students.</p>
+
+    <b>JSON Response:</b>
+    <pre>
+[
+    {
+        "id": 1,
+        "full_name": "Example Student",
+        "rfid_tag": "ABC123",
+        "section_id": 10,
+        "email": "example@sorsu.edu.ph"
+    }
+]
+    </pre>
+
+    <b>XML Response:</b>
+    <pre>
+<response>
+    <item0>
+        <id>1</id>
+        <full_name>Example Student</full_name>
+        <rfid_tag>ABC123</rfid_tag>
+        <section_id>10</section_id>
+        <email>example@sorsu.edu.ph</email>
+    </item0>
+</response>
+    </pre>
+
+    <hr>
+
+    <!-- GET BY ID -->
+    <h3>GET /students/{id}</h3>
+
+    <b>Example:</b>
+    <pre>/students/1</pre>
+
+    <b>Error Response:</b>
+    <pre>
+{
+    "error": "Student not found"
+}
+    </pre>
+
+    <hr>
+
+    <!-- POST -->
+    <h3>POST /students</h3>
+    <p>Add a new student.</p>
+
+<b>JSON Request:</b>
+<pre>
+{
+    "full_name": "Juan Dela Cruz",
+    "rfid_tag": "RFID123",
+    "section_id": 10,
+    "email": "juan@example.com"
+}
+</pre>
+
+<b>XML Request:</b>
+<pre>
+<student>
+    <full_name>Juan Dela Cruz</full_name>
+    <rfid_tag>RFID123</rfid_tag>
+    <section_id>10</section_id>
+    <email>juan@example.com</email>
+</student>
+</pre>
+
+<b>Success Response:</b>
+<pre>
+{
+    "message": "Student added successfully"
+}
+</pre>
+
+<hr>
+
+<!-- PUT -->
+<h3>PUT /students/{id}</h3>
+<p>Update a student's details.</p>
+
+<b>JSON Request:</b>
+<pre>
+{
+    "full_name": "Updated Name",
+    "rfid_tag": "RFID999",
+    "section_id": 20,
+    "email": "updated@example.com"
+}
+</pre>
+
+<b>XML Request:</b>
+<pre>
+<student>
+    <full_name>Updated Name</full_name>
+    <rfid_tag>RFID999</rfid_tag>
+    <section_id>20</section_id>
+    <email>updated@example.com</email>
+</student>
+</pre>
+
+<b>Success Response:</b>
+<pre>
+{
+    "message": "Student updated"
+}
+</pre>
+
+<hr>
+
+<!-- DELETE -->
+<h3>DELETE /students/{id}</h3>
+<p>Delete a student record.</p>
+
+<b>Success Response:</b>
+<pre>
+{
+    "message": "Student deleted"
+}
+</pre>
+
+<hr>
+
+<h2>Error Response Formats</h2>
+
+<b>404 Not Found:</b>
+<pre>
+{
+    "error": "Student not found"
+}
+</pre>
+
+<b>400 Validation Error:</b>
+<pre>
+{
+    "error": "full_name is required"
+}
+</pre>
+
+<hr>
+
+<h2>How to Test</h2>
+<ul>
+    <li>Use any browser for GET requests</li>
+    <li>Use the built-in <b>tester.html</b> for POST, PUT, DELETE</li>
+    <li>Tester supports XML and JSON input/output</li>
+</ul>
+
+</div>
+</body>
+</html>

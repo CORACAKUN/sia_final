@@ -4,6 +4,7 @@ require_once __DIR__ . '/../helpers/Response.php';
 require_once __DIR__ . '/../helpers/XML.php';
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../models/Student.php';
+require_once __DIR__ . '/../helpers/XMLRequest.php';
 
 class StudentController {
 
@@ -35,23 +36,75 @@ class StudentController {
         Response::send($result->fetch_assoc(), 200, $this->format);
     }
 
-    public function store() {
-        $input = $_POST;
+public function store() {
+    $contentType = $_SERVER['CONTENT_TYPE'] ?? '';
+    $raw = file_get_contents("php://input");
 
-        if (!isset($input['full_name'])) {
-            Response::send(["error" => "full_name is required"], 400, $this->format);
+    // XML INPUT
+    if (strpos($contentType, 'xml') !== false) {
+        $input = XMLRequest::parse();
+
+        if ($input === null) {
+            Response::send(["error" => "Invalid XML format"], 400, $this->format);
         }
+    }
+    // JSON INPUT
+    else if (strpos($contentType, 'json') !== false) {
+        $input = json_decode($raw, true);
 
-        $this->student->create($input);
-        Response::send(["message" => "Student added successfully"], 201, $this->format);
+        if (!is_array($input)) {
+            Response::send(["error" => "Invalid JSON format"], 400, $this->format);
+        }
+    }
+    // FORM-DATA / X-WWW-FORM-URLENCODED
+    else {
+        $input = $_POST; // still works for form-data
     }
 
-    public function update($id) {
-        parse_str(file_get_contents("php://input"), $input);
-
-        $this->student->update($id, $input);
-        Response::send(["message" => "Student updated"], 200, $this->format);
+    // Validation
+    if (!isset($input['full_name']) || trim($input['full_name']) === '') {
+        Response::send(["error" => "full_name is required"], 400, $this->format);
     }
+
+    $this->student->create($input);
+    Response::send(["message" => "Student added successfully"], 201, $this->format);
+}
+
+
+public function update($id) {
+    $contentType = $_SERVER['CONTENT_TYPE'] ?? '';
+    $raw = file_get_contents("php://input");
+
+    // XML INPUT
+    if (strpos($contentType, 'xml') !== false) {
+        $input = XMLRequest::parse();
+
+        if ($input === null) {
+            Response::send(["error" => "Invalid XML format"], 400, $this->format);
+        }
+    }
+    // JSON INPUT
+    else if (strpos($contentType, 'json') !== false) {
+        $input = json_decode($raw, true);
+
+        if (!is_array($input)) {
+            Response::send(["error" => "Invalid JSON format"], 400, $this->format);
+        }
+    }
+    // URL-ENCODED INPUT
+    else {
+        parse_str($raw, $input);
+    }
+
+    // Make sure full_name is still provided
+    if (!isset($input['full_name']) || trim($input['full_name']) === '') {
+        Response::send(["error" => "full_name is required"], 400, $this->format);
+    }
+
+    $this->student->update($id, $input);
+    Response::send(["message" => "Student updated"], 200, $this->format);
+}
+
 
     public function delete($id) {
         $this->student->delete($id);
